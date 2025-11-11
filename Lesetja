@@ -1,0 +1,133 @@
+# 🌐 AWS Lab Project — Deploying a Web Application on EC2 with a Custom VPC
+
+![AWS Banner](https://github.com/user-attachments/assets/aws-cloud-banner.png)
+
+<p align="center">
+  <img src="https://img.shields.io/badge/AWS-Cloud%20Computing-orange?logo=amazonaws&logoColor=white" alt="AWS Badge"/>
+  <img src="https://img.shields.io/badge/EC2-Elastic%20Compute%20Cloud-blue?logo=amazonaws&logoColor=white" alt="EC2 Badge"/>
+  <img src="https://img.shields.io/badge/VPC-Networking-green?logo=amazonaws&logoColor=white" alt="VPC Badge"/>
+  <img src="https://img.shields.io/badge/Node.js-Application%20Server-forestgreen?logo=node.js&logoColor=white" alt="Node Badge"/>
+  <img src="https://img.shields.io/badge/Linux-Amazon%20Linux%202-lightgrey?logo=linux&logoColor=black" alt="Linux Badge"/>
+</p>
+
+---
+
+## 🧭 Overview
+
+This project demonstrates how to design and deploy a **secure, scalable AWS environment** for hosting a **Node.js web application**.  
+It showcases hands-on knowledge of **VPC design**, **EC2 instance management**, and **infrastructure automation** using AWS native tools.
+
+---
+
+## 🎯 Objectives
+
+- 🏗️ Create and configure a **custom Amazon VPC**
+- 🌍 Enable **Internet connectivity** with an Internet Gateway  
+- 🔒 Set up **Security Groups** to control traffic  
+- 💻 Launch an **EC2 instance** and deploy a Node.js app  
+- ⚙️ Automate configuration using **User Data scripts**
+
+---
+
+## 🧰 Tech Stack
+
+| Category | Tools & Services |
+|-----------|------------------|
+| **Cloud Provider** | Amazon Web Services (AWS) |
+| **Compute** | EC2 (Elastic Compute Cloud) |
+| **Networking** | VPC, Subnets, Internet Gateway, Route Tables |
+| **Security** | Security Groups |
+| **Automation** | EC2 User Data (Bash Script) |
+| **Application** | Node.js (via NVM) |
+| **Operating System** | Amazon Linux 2023 |
+
+---
+
+## 🧠 Skills Demonstrated
+
+- AWS networking and CIDR configuration  
+- EC2 provisioning and management  
+- Secure access control through Security Groups  
+- Bash scripting and automation  
+- Deploying and running web apps on Linux servers  
+- Troubleshooting connectivity and app deployment issues  
+
+---
+
+## 🧱 Architecture Diagram
+🌍 Internet
+                           │
+                           ▼
+                 ┌──────────────────────┐
+                 │  Internet Gateway     │
+                 └─────────┬────────────┘
+                           │
+                 ┌─────────▼────────────┐
+                 │   Route Table        │
+                 │  (Public Route 0.0.0.0/0) │
+                 └─────────┬────────────┘
+                           │
+   ┌───────────────────────┴────────────────────────┐
+   │                                                │
+┌──────────────┐ ┌──────────────┐
+│ Public Subnet│ │ Public Subnet│
+│ 10.0.0.0/24 │ │ 10.0.1.0/24 │
+│ EC2 Instance │ │ (Future use) │
+└──────┬───────┘ └──────────────┘
+│
+▼
+http://<public-ip> 🌐
+
+
+---
+
+## 🚀 Deployment Steps
+
+### 1️⃣ Create a Virtual Private Cloud (VPC)
+- **CIDR:** `10.0.0.0/16`
+- Create **two public subnets:**
+  - `10.0.0.0/24`
+  - `10.0.1.0/24`
+- Attach an **Internet Gateway**  
+- Create a **Route Table** and add route `0.0.0.0/0 → IGW`  
+- Enable **DNS hostnames**  
+
+---
+
+### 2️⃣ Configure a Security Group
+| Type | Protocol | Port Range | Source |
+|------|-----------|-------------|--------|
+| HTTP | TCP | 80 | 0.0.0.0/0 |
+| SSH | TCP | 22 | My IP |
+
+---
+
+### 3️⃣ Launch an EC2 Instance
+- **AMI:** Amazon Linux 2023 (64-bit x86)  
+- **Instance Type:** `t3.micro`  
+- **Network:** Custom VPC → Public Subnet 1  
+- **Auto-assign Public IP:** Enabled  
+- **Security Group:** `Web Security Group`
+
+---
+
+### 4️⃣ Add the User Data Script
+
+```bash
+#!/bin/bash -ex
+yum -y update
+
+# Install Node.js using NVM
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.0/install.sh | bash
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+nvm install 20
+
+# Deploy web application
+mkdir -p /var/app
+cd /var/app
+wget https://aws-tc-largeobjects.s3-us-west-2.amazonaws.com/ILT-TF-100-TECESS-5/app/app.zip
+unzip app.zip -d /var/app/
+npm install
+npm start
+This script automates OS updates, installs Node.js, and runs the web app.
